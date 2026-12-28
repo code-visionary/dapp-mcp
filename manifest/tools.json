@@ -1,0 +1,388 @@
+{
+  "schema_version": "1.0.0",
+  "source_repo": "code-visionary/dapp-api",
+  "source_paths": [
+    "cmd/mcp/",
+    "internal/infra/mcp/"
+  ],
+  "canonical_endpoint": "https://mcp.vaidapp.com.br/v1/mcp",
+  "endpoint_aliases": [
+    "https://mcp.vaidapp.com.br",
+    "https://mcp.vaidapp.com.br/mcp",
+    "https://mcp.vaidapp.com.br/v1/mcp"
+  ],
+  "oauth": {
+    "authorization_server": "https://session.vaidapp.com.br",
+    "scopes": [
+      "mcp:read",
+      "mcp:write"
+    ]
+  },
+  "tools": [
+    {
+      "name": "list_cities",
+      "title": "List Active Cities",
+      "category": "discovery",
+      "scope": "public",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "query",
+        "state",
+        "lat",
+        "lng",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "name": "search_catalog",
+      "title": "Search d. App Catalog",
+      "category": "discovery",
+      "scope": "optional:mcp:read",
+      "escalates_to_read_on": [
+        "address_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "query",
+        "city_id",
+        "address_id",
+        "radius_km",
+        "kind",
+        "filters",
+        "facets",
+        "limit",
+        "hubs_offset",
+        "products_offset",
+        "categories_offset"
+      ]
+    },
+    {
+      "name": "get_hub",
+      "title": "Get Hub Details",
+      "category": "discovery",
+      "scope": "optional:mcp:read",
+      "escalates_to_read_on": [
+        "address_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "hub",
+        "address_id"
+      ]
+    },
+    {
+      "name": "get_hub_catalog",
+      "title": "Get Hub Catalog",
+      "category": "discovery",
+      "scope": "optional:mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "hub",
+        "category_id",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "name": "get_product",
+      "title": "Get Product Details",
+      "category": "discovery",
+      "scope": "optional:mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "unit",
+        "hub"
+      ]
+    },
+    {
+      "name": "list_addresses",
+      "title": "List Saved Addresses",
+      "category": "customer_reads",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "query",
+        "city_id",
+        "state",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "name": "list_carts",
+      "title": "List Customer Carts",
+      "category": "customer_reads",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "status",
+        "hub_id",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "name": "get_cart",
+      "title": "Get Cart Details",
+      "category": "customer_reads",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "cart_id",
+        "hub_id"
+      ]
+    },
+    {
+      "name": "list_orders",
+      "title": "List Customer Orders",
+      "category": "customer_reads",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "status",
+        "hub_id",
+        "cart_id",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "name": "get_order",
+      "title": "Get Order Details",
+      "category": "customer_reads",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "order_id"
+      ]
+    },
+    {
+      "name": "list_agenda",
+      "title": "List Deliveries and Bookings",
+      "category": "customer_reads",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "kind",
+        "status",
+        "order_id",
+        "date_from",
+        "date_to",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "name": "get_fulfillment",
+      "title": "Get Fulfillment Details",
+      "category": "customer_reads",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "fulfillment_id"
+      ]
+    },
+    {
+      "name": "list_available_slots",
+      "title": "List Available Fulfillment Slots",
+      "category": "cart_checkout",
+      "scope": "mcp:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "hub_id",
+        "kind",
+        "method",
+        "start_date",
+        "end_date",
+        "unit_ids",
+        "variant_ids",
+        "agenda_id",
+        "limit",
+        "offset"
+      ]
+    },
+    {
+      "name": "add_to_cart",
+      "title": "Add Item to Cart",
+      "category": "cart_checkout",
+      "scope": "mcp:write",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "cart_id",
+        "hub_id",
+        "address_id",
+        "variant_id",
+        "quantity",
+        "add_on_ids",
+        "resume_expired",
+        "replace_active_cart",
+        "if_match_version"
+      ]
+    },
+    {
+      "name": "update_cart_item",
+      "title": "Update Cart Line Item",
+      "category": "cart_checkout",
+      "scope": "mcp:write",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "cart_id",
+        "item_id",
+        "quantity",
+        "add_on_ids",
+        "if_match_version"
+      ]
+    },
+    {
+      "name": "set_cart_fulfillment",
+      "title": "Set Cart Address, Fulfillment Method, or Slot",
+      "category": "cart_checkout",
+      "scope": "mcp:write",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "cart_id",
+        "address_id",
+        "kind",
+        "method",
+        "sales_rep_code",
+        "slot_id",
+        "agenda_id",
+        "if_match_version"
+      ]
+    },
+    {
+      "name": "get_checkout_link",
+      "title": "Get Storefront Checkout Link",
+      "category": "cart_checkout",
+      "scope": "mcp:read|mcp:write",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "arguments": [
+        "cart_id"
+      ]
+    },
+    {
+      "name": "checkout_pix",
+      "title": "Checkout Cart with PIX",
+      "category": "cart_checkout",
+      "scope": "mcp:write",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "arguments": [
+        "cart_id",
+        "expected_total_cent_amount",
+        "sales_rep_code"
+      ]
+    }
+  ],
+  "prompts": [
+    {
+      "name": "order_from_dapp",
+      "arguments": [
+        "request",
+        "city"
+      ]
+    },
+    {
+      "name": "track_orders_and_agenda",
+      "arguments": [
+        "focus"
+      ]
+    },
+    {
+      "name": "reorder_from_past_order",
+      "arguments": [
+        "order_hint"
+      ]
+    }
+  ]
+}

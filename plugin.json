@@ -1,0 +1,51 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "dapp-mcp",
+  "version": "1.0.0",
+  "displayName": "d. App",
+  "description": "Discover local businesses, products, and services on d. App, build carts, select Express or scheduled delivery and booking slots, generate unpaid PIX QR codes, hand off card payments to shop.vaidapp.com.br, and track orders and agenda.",
+  "author": {
+    "name": "code-visionary",
+    "email": "suporte@vaidapp.com.br",
+    "url": "https://vaidapp.com.br"
+  },
+  "homepage": "https://vaidapp.com.br",
+  "repository": "https://github.com/code-visionary/dapp-mcp",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://vaidapp.com.br/privacy",
+  "termsOfServiceUrl": "https://vaidapp.com.br/termos-de-uso",
+  "keywords": [
+    "dapp",
+    "local-commerce",
+    "brazil",
+    "pix",
+    "shopping",
+    "delivery",
+    "booking"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "d. App",
+        "shortDescription": "Shop local commerce, book services, and pay by PIX on d. App",
+        "longDescription": "Discover local hubs, products, and services in active Brazilian cities on d. App. Build carts with variants and add-ons, choose slotless Express delivery, scheduled delivery, pickup, or service bookings, generate unpaid PIX QR codes and Copia e Cola strings (authorized by the customer in their banking app), hand off credit or debit card payments to shop.vaidapp.com.br, and track orders, Express ETAs, and bookings.",
+        "developerName": "code-visionary",
+        "category": "Shopping",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://vaidapp.com.br",
+        "privacyPolicyURL": "https://vaidapp.com.br/privacy",
+        "termsOfServiceURL": "https://vaidapp.com.br/termos-de-uso",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": [
+          "Find local shops or services on d. App in my city and help me place an order.",
+          "Check my recent d. App orders and upcoming deliveries or bookings.",
+          "Reorder items from my last d. App order after verifying current prices and stock."
+        ]
+      }
+    }
+  }
+}

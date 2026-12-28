@@ -1,0 +1,18 @@
+{
+  "name": "dapp-mcp",
+  "version": "1.0.0",
+  "description": "Discover local businesses, products, and services on d. App, build carts, select Express or scheduled delivery and booking slots, generate unpaid PIX QR codes, hand off card payments to shop.vaidapp.com.br, and track orders and agenda.",
+  "mcpServers": {
+    "dapp": {
+      "description": "d. App customer-facing MCP server for local commerce discovery, cart building, fulfillment slot selection, unpaid PIX QR checkout, storefront card handoff, and order/agenda tracking.",
+      "httpUrl": "https://mcp.vaidapp.com.br/v1/mcp",
+      "oauth": {
+        "enabled": true,
+        "scopes": [
+          "mcp:read",
+          "mcp:write"
+        ]
+      }
+    }
+  }
+}

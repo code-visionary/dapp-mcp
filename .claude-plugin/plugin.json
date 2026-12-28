@@ -1,0 +1,24 @@
+{
+  "name": "dapp-mcp",
+  "version": "1.0.0",
+  "description": "Discover local businesses, products, and services on d. App, build carts, select Express or scheduled delivery and booking slots, generate unpaid PIX QR codes, hand off card payments to shop.vaidapp.com.br, and track orders and agenda.",
+  "author": {
+    "name": "code-visionary",
+    "email": "suporte@vaidapp.com.br",
+    "url": "https://vaidapp.com.br"
+  },
+  "homepage": "https://vaidapp.com.br",
+  "repository": "https://github.com/code-visionary/dapp-mcp",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://vaidapp.com.br/privacy",
+  "keywords": [
+    "dapp",
+    "local-commerce",
+    "brazil",
+    "pix",
+    "shopping",
+    "delivery",
+    "booking",
+    "mcp"
+  ]
+}
