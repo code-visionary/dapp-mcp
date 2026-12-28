@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
+  "mcpServers": {
+    "dapp": {
+      "type": "streamable-http",
+      "url": "https://mcp.vaidapp.com.br/v1/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://session.vaidapp.com.br/v1/session/oauth/authorize",
+            "tokenUrl": "https://session.vaidapp.com.br/v1/session/oauth/token",
+            "client": {
+              "mode": "dcr"
+            },
+            "defaultScopes": [
+              "mcp:read",
+              "mcp:write"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate manifests, skills, tool parity, and OpenAI ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run full repository validation
+        run: python3 scripts/validate.py
+
+      - name: Build deterministic OpenAI Plugin ZIP twice and verify checksum parity
+        run: |
+          python3 scripts/build-openai-plugin-zip.py -o /tmp/dapp-mcp-openai-1.zip
+          python3 scripts/build-openai-plugin-zip.py -o /tmp/dapp-mcp-openai-2.zip
+          sha1=$(sha256sum /tmp/dapp-mcp-openai-1.zip | awk '{print $1}')
+          sha2=$(sha256sum /tmp/dapp-mcp-openai-2.zip | awk '{print $1}')
+          echo "Build 1 SHA-256: $sha1"
+          echo "Build 2 SHA-256: $sha2"
+          test "$sha1" = "$sha2"
+          python3 scripts/build-openai-plugin-zip.py -o dist/dapp-mcp-openai-plugin.zip
+
+      - name: Upload OpenAI Plugin ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dapp-mcp-openai-plugin
+          path: dist/dapp-mcp-openai-plugin.zip
+          if-no-files-found: error
+          retention-days: 14
