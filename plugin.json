@@ -1,8 +1,7 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dapp-mcp",
   "version": "1.0.0",
-  "displayName": "d. App",
   "description": "Discover local businesses, products, and services on d. App, build carts, select Express or scheduled delivery and booking slots, generate unpaid PIX QR codes, hand off card payments to shop.vaidapp.com.br, and track orders and agenda.",
   "author": {
     "name": "code-visionary",
@@ -12,8 +11,6 @@
   "homepage": "https://vaidapp.com.br",
   "repository": "https://github.com/code-visionary/dapp-mcp",
   "license": "MIT",
-  "privacyPolicyUrl": "https://vaidapp.com.br/privacy",
-  "termsOfServiceUrl": "https://vaidapp.com.br/termos-de-uso",
   "keywords": [
     "dapp",
     "local-commerce",
@@ -27,15 +24,18 @@
     "com.openai": {
       "interface": {
         "displayName": "d. App",
-        "shortDescription": "Shop local commerce, book services, and pay by PIX on d. App",
+        "shortDescription": "Local shops, bookings & PIX",
         "longDescription": "Discover local hubs, products, and services in active Brazilian cities on d. App. Build carts with variants and add-ons, choose slotless Express delivery, scheduled delivery, pickup, or service bookings, generate unpaid PIX QR codes and Copia e Cola strings (authorized by the customer in their banking app), hand off credit or debit card payments to shop.vaidapp.com.br, and track orders, Express ETAs, and bookings.",
         "developerName": "code-visionary",
-        "category": "Shopping",
+        "category": "Other",
         "capabilities": [
-          "Read",
-          "Write"
+          "Browse local shops and service catalogs",
+          "Build carts and reserve delivery or booking slots",
+          "Generate unpaid PIX QR codes and storefront checkout links",
+          "Track orders, Express ETAs, and upcoming bookings"
         ],
         "websiteURL": "https://vaidapp.com.br",
+        "supportURL": "https://vaidapp.com.br/contato",
         "privacyPolicyURL": "https://vaidapp.com.br/privacy",
         "termsOfServiceURL": "https://vaidapp.com.br/termos-de-uso",
         "logo": "./assets/icon.png",
@@ -45,6 +45,70 @@
           "Check my recent d. App orders and upcoming deliveries or bookings.",
           "Reorder items from my last d. App order after verifying current prices and stock."
         ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Discover active Brazilian cities and browse local businesses and products",
+              "prompt": "What cities are active on d. App, and what local shops or products are available in Portão?",
+              "tools_triggered": "list_cities, search_catalog",
+              "expected_behavior": "List active d. App cities including Portão and return matching local hubs and products with live prices in BRL."
+            },
+            {
+              "description": "Inspect saved customer addresses and active carts for the connected account",
+              "prompt": "Show my saved d. App addresses and check whether I have any open carts.",
+              "tools_triggered": "list_addresses, list_carts",
+              "expected_behavior": "Return the signed-in customer's saved addresses and active carts without exposing any other customer's data."
+            },
+            {
+              "description": "Add a local product to cart and inspect delivery or pickup fulfillment options",
+              "prompt": "Find an available product in Portão on d. App, add 1 unit to my cart, and check available delivery or pickup options.",
+              "tools_triggered": "search_catalog, get_product, add_to_cart, list_available_slots",
+              "expected_behavior": "Inspect the product variant, add 1 unit to the customer's cart, and report eligible Express delivery, scheduled slots, or pickup options."
+            },
+            {
+              "description": "Generate a storefront checkout link for card payment without charging autonomously",
+              "prompt": "Give me the checkout link so I can finish paying for my active d. App cart by credit card.",
+              "tools_triggered": "list_carts, get_checkout_link",
+              "expected_behavior": "Return the canonical https://shop.vaidapp.com.br/checkout/{cartId} link and confirm no card is charged inside chat."
+            },
+            {
+              "description": "Track recent orders and upcoming deliveries or service bookings",
+              "prompt": "Check my recent d. App orders and any upcoming deliveries or service bookings on my agenda.",
+              "tools_triggered": "list_orders, list_agenda",
+              "expected_behavior": "Summarize the customer's recent orders and upcoming delivery or booking fulfillments with current statuses."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Out-of-scope international e-commerce comparison",
+              "prompt": "Compare laptop specs and prices across US electronics retailers."
+            },
+            {
+              "description": "Unsupported autonomous credit card charge",
+              "prompt": "Charge my saved credit card R$ 50 right now without opening checkout."
+            },
+            {
+              "description": "Unsupported account deletion or external bank transfer",
+              "prompt": "Permanently delete my d. App account and send a R$ 100 transfer to my friend."
+            }
+          ]
+        },
+        "commerce": true,
+        "commerce_description": "d. App connects customers in active Brazilian cities with local physical businesses and in-person services. Customers browse catalogs, build carts, choose Express or scheduled delivery, pickup, or bookings, and either generate an unpaid PIX QR code / Copia e Cola (explicitly authorized by the customer in their banking app) or open shop.vaidapp.com.br for card checkout. No digital goods, subscriptions, or autonomous card charges are offered."
+      },
+      "publication": {
+        "countries": [
+          "BR"
+        ],
+        "release_notes": "Initial release of the d. App plugin: browse local shops, products, and services in active Brazilian cities, build carts with variants and add-ons, choose Express or scheduled delivery, pickup, or service bookings, generate unpaid PIX QR codes or hand off card checkout to shop.vaidapp.com.br, and track orders and upcoming deliveries or bookings.",
+        "translations": {
+          "pt-BR": {
+            "subtitle": "Comércio local, agenda e PIX",
+            "description": "Descubra lojas, produtos e serviços locais na sua cidade pelo d. App. Monte carrinhos com variantes e adicionais, escolha entrega Express, entrega agendada, retirada ou agendamento de serviços, gere QR Code e PIX Copia e Cola (pagos por você no seu banco), finalize cartões em shop.vaidapp.com.br e acompanhe pedidos e agendamentos."
+          }
+        }
       }
     }
   }

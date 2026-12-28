@@ -48,24 +48,21 @@ ALLOWED_FRONTMATTER_KEYS = {
     "allowed-tools",
 }
 
-AGENT_PLUGIN_110_TOP_KEYS = {
+AGENT_PLUGIN_100_TOP_KEYS = {
     "$schema",
     "name",
     "version",
-    "displayName",
     "description",
     "author",
     "homepage",
     "repository",
     "license",
-    "privacyPolicyUrl",
-    "termsOfServiceUrl",
     "keywords",
     "extensions",
 }
 AGENT_PLUGIN_AUTHOR_KEYS = {"name", "email", "url"}
-AGENT_MCP_110_TOP_KEYS = {"$schema", "mcpServers"}
-AGENT_MCP_110_HTTP_SERVER_KEYS = {"type", "url", "headers", "extensions"}
+AGENT_MCP_100_TOP_KEYS = {"$schema", "mcpServers"}
+AGENT_MCP_100_HTTP_SERVER_KEYS = {"type", "url", "headers", "extensions"}
 
 # Known non-tool snake_case field/argument/enum identifiers from dapp-api's
 # internal/infra/mcp/models/*.go that legitimately start with tool-like verbs.
@@ -302,13 +299,13 @@ def validate_claude_manifests(errors: list[str]) -> None:
 def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
     plugin = load_json(REPO_ROOT / "plugin.json", errors)
     if plugin:
-        extra = set(plugin.keys()) - AGENT_PLUGIN_110_TOP_KEYS
+        extra = set(plugin.keys()) - AGENT_PLUGIN_100_TOP_KEYS
         if extra:
             errors.append(
-                f"plugin.json: unrecognized top-level keys for Agent Plugins 1.1.0: {sorted(extra)}"
+                f"plugin.json: unrecognized top-level keys for Agent Plugins 1.0.0: {sorted(extra)}"
             )
-        if plugin.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json":
-            errors.append("plugin.json: $schema must target Agent Plugins 1.1.0")
+        if plugin.get("$schema") != "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json":
+            errors.append("plugin.json: $schema must target Agent Plugins 1.0.0")
         name = plugin.get("name")
         if (
             not isinstance(name, str)
@@ -324,7 +321,7 @@ def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
         author = plugin.get("author")
         if not isinstance(author, dict) or (set(author.keys()) - AGENT_PLUGIN_AUTHOR_KEYS):
             errors.append("plugin.json: author must only contain name, email, url")
-        for url_field in ("homepage", "repository", "privacyPolicyUrl", "termsOfServiceUrl"):
+        for url_field in ("homepage", "repository"):
             val = plugin.get(url_field)
             if not isinstance(val, str) or not val.startswith("https://"):
                 errors.append(f"plugin.json: {url_field} must be an HTTPS URL")
@@ -344,6 +341,7 @@ def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
                     "category",
                     "capabilities",
                     "websiteURL",
+                    "supportURL",
                     "privacyPolicyURL",
                     "termsOfServiceURL",
                     "logo",
@@ -352,6 +350,38 @@ def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
                 ):
                     if req not in iface or not iface[req]:
                         errors.append(f"plugin.json: extensions['com.openai'].interface.{req} is required")
+                short_desc = iface.get("shortDescription")
+                if isinstance(short_desc, str) and len(short_desc) > 30:
+                    errors.append(
+                        f"plugin.json: extensions['com.openai'].interface.shortDescription must be <= 30 chars (got {len(short_desc)})"
+                    )
+                valid_categories = {
+                    "Productivity",
+                    "Creativity",
+                    "Developer Tools",
+                    "Business & Operations",
+                    "Data & Analytics",
+                    "Communication",
+                    "Education & Research",
+                    "Security",
+                    "Finance",
+                    "Healthcare",
+                    "Travel",
+                    "Entertainment",
+                    "Other",
+                }
+                if iface.get("category") not in valid_categories:
+                    errors.append(
+                        f"plugin.json: extensions['com.openai'].interface.category {iface.get('category')!r} is not a supported OpenAI directory category"
+                    )
+                review = exts["com.openai"].get("review") or {}
+                test_cases = review.get("test_cases") or {}
+                pos = test_cases.get("positive") or []
+                neg = test_cases.get("negative") or []
+                if len(pos) != 5:
+                    errors.append(f"plugin.json: review.test_cases.positive must have exactly 5 entries (got {len(pos)})")
+                if len(neg) != 3:
+                    errors.append(f"plugin.json: review.test_cases.negative must have exactly 3 entries (got {len(neg)})")
                 for asset_key in ("logo", "composerIcon"):
                     asset_val = iface.get(asset_key)
                     if isinstance(asset_val, str):
@@ -366,19 +396,19 @@ def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
 
     mcp_cfg = load_json(REPO_ROOT / "mcp.json", errors)
     if mcp_cfg:
-        extra = set(mcp_cfg.keys()) - AGENT_MCP_110_TOP_KEYS
+        extra = set(mcp_cfg.keys()) - AGENT_MCP_100_TOP_KEYS
         if extra:
             errors.append(
-                f"mcp.json: unrecognized top-level keys for Agent Plugins 1.1.0: {sorted(extra)}"
+                f"mcp.json: unrecognized top-level keys for Agent Plugins 1.0.0: {sorted(extra)}"
             )
-        if mcp_cfg.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json":
-            errors.append("mcp.json: $schema must target Agent Plugins 1.1.0")
+        if mcp_cfg.get("$schema") != "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json":
+            errors.append("mcp.json: $schema must target Agent Plugins 1.0.0")
         servers = mcp_cfg.get("mcpServers")
         if not isinstance(servers, dict) or "dapp" not in servers:
             errors.append("mcp.json: must define mcpServers.dapp")
         else:
             dapp = servers["dapp"]
-            extra_srv = set(dapp.keys()) - AGENT_MCP_110_HTTP_SERVER_KEYS
+            extra_srv = set(dapp.keys()) - AGENT_MCP_100_HTTP_SERVER_KEYS
             if extra_srv:
                 errors.append(f"mcp.json: invalid keys in mcpServers.dapp: {sorted(extra_srv)}")
             if dapp.get("type") != "streamable-http":
@@ -400,6 +430,8 @@ def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
                     )
                 if not str(auth.get("tokenUrl", "")).startswith(PRELUDE_ORIGIN + "/"):
                     errors.append(f"mcp.json: tokenUrl must live under {PRELUDE_ORIGIN}")
+                if not str(auth.get("registrationUrl", "")).startswith(PRELUDE_ORIGIN + "/"):
+                    errors.append(f"mcp.json: registrationUrl must live under {PRELUDE_ORIGIN}")
                 if auth.get("defaultScopes") != EXPECTED_SCOPES:
                     errors.append(f"mcp.json: defaultScopes must equal {EXPECTED_SCOPES}")
 

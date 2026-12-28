@@ -43,8 +43,8 @@ Authentication is powered by Prelude Auth as the OAuth 2.1 authorization server:
 ├── .mcp.json                       # Claude Plugin Bundle remote Streamable HTTP MCP config
 ├── assets/
 │   └── icon.png                    # Official 512x512 d. App icon for directory listings
-├── plugin.json                     # Agent Plugins 1.1.0 manifest with extensions["com.openai"]
-├── mcp.json                        # Agent Plugins 1.1.0 Streamable HTTP MCP config for OpenAI ZIP
+├── plugin.json                     # Agent Plugins 1.0.0 manifest with extensions["com.openai"]
+├── mcp.json                        # Agent Plugins 1.0.0 Streamable HTTP MCP config for OpenAI ZIP
 ├── gemini-extension.json           # Google Gemini CLI / Enterprise extension manifest
 ├── manifest/
 │   └── tools.json                  # Checked-in registry of all 18 cmd/mcp tools & 3 MCP prompts
@@ -78,7 +78,7 @@ claude --plugin-dir .
 
 ### 2. OpenAI ChatGPT & Dots (Plugin ZIP)
 
-Build and verify the deterministic Agent Plugins 1.1.0 ZIP package (`plugin.json` + `mcp.json` + `assets/icon.png` + `skills/*/SKILL.md` directly at archive root, zero external dependencies):
+Build and verify the deterministic Agent Plugins 1.0.0 ZIP package (`plugin.json` + `mcp.json` + `assets/icon.png` + `skills/*/SKILL.md` directly at archive root, zero external dependencies):
 
 ```bash
 python3 scripts/build-openai-plugin-zip.py
@@ -121,7 +121,7 @@ python3 scripts/validate.py
 ```
 
 The validator enforces:
-1. Valid JSON and schema compliance for Claude (`.claude-plugin/plugin.json`, `.mcp.json`), OpenAI / Agent Plugins 1.1.0 (`plugin.json`, `mcp.json`), and Gemini (`gemini-extension.json`).
+1. Valid JSON and schema compliance for Claude (`.claude-plugin/plugin.json`, `.mcp.json`), OpenAI / Agent Plugins 1.0.0 (`plugin.json`, `mcp.json`), and Gemini (`gemini-extension.json`).
 2. Valid Agent Skills YAML frontmatter across all `skills/*/SKILL.md` files.
 3. Exact 18-tool parity against `manifest/tools.json` — verifies full coverage and flags any unknown or misspelled tool names inside `skills/`.
 4. Bit-for-bit deterministic OpenAI Plugin ZIP build and archive content verification.

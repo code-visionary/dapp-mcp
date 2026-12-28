@@ -26,8 +26,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = REPO_ROOT / "dist" / "dapp-mcp-openai-plugin.zip"
 FIXED_ZIP_TIMESTAMP = (2026, 1, 1, 0, 0, 0)
 CANONICAL_MCP_URL = "https://mcp.vaidapp.com.br/v1/mcp"
-PLUGIN_SCHEMA_URL = "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json"
-MCP_SCHEMA_URL = "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json"
+PLUGIN_SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+MCP_SCHEMA_URL = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
 
 REQUIRED_SKILLS = (
     "order-from-dapp",
@@ -143,10 +143,12 @@ def verify_zip_bytes(zip_bytes: bytes, repo_root: Path) -> list[str]:
                     plugin["extensions"].get("com.openai"), dict
                 ):
                     errors.append("plugin.json must define extensions['com.openai']")
-                if not plugin.get("privacyPolicyUrl", "").startswith("https://"):
-                    errors.append("plugin.json must include HTTPS privacyPolicyUrl")
-                if not plugin.get("termsOfServiceUrl", "").startswith("https://"):
-                    errors.append("plugin.json must include HTTPS termsOfServiceUrl")
+                else:
+                    iface = plugin["extensions"]["com.openai"].get("interface") or {}
+                    if not str(iface.get("privacyPolicyURL", "")).startswith("https://"):
+                        errors.append("plugin.json must include HTTPS extensions['com.openai'].interface.privacyPolicyURL")
+                    if not str(iface.get("termsOfServiceURL", "")).startswith("https://"):
+                        errors.append("plugin.json must include HTTPS extensions['com.openai'].interface.termsOfServiceURL")
 
         # Validate mcp.json inside ZIP (mandatory in initial OpenAI submission).
         if "mcp.json" in names:
