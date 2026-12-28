@@ -346,10 +346,23 @@ def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
                     "websiteURL",
                     "privacyPolicyURL",
                     "termsOfServiceURL",
+                    "logo",
+                    "composerIcon",
                     "defaultPrompt",
                 ):
                     if req not in iface or not iface[req]:
                         errors.append(f"plugin.json: extensions['com.openai'].interface.{req} is required")
+                for asset_key in ("logo", "composerIcon"):
+                    asset_val = iface.get(asset_key)
+                    if isinstance(asset_val, str):
+                        if not asset_val.startswith("./"):
+                            errors.append(
+                                f"plugin.json: extensions['com.openai'].interface.{asset_key} must be plugin-relative (start with './')"
+                            )
+                        elif not (REPO_ROOT / asset_val.removeprefix("./")).is_file():
+                            errors.append(
+                                f"plugin.json: extensions['com.openai'].interface.{asset_key} points to missing file {asset_val!r}"
+                            )
 
     mcp_cfg = load_json(REPO_ROOT / "mcp.json", errors)
     if mcp_cfg:

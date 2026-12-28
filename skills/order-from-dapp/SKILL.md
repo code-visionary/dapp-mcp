@@ -60,10 +60,12 @@ Help the customer discover local commerce in their city on d. App, build an accu
 3. **Slotless Express delivery (ADR 0067):**
    - If `fulfillment.delivery.express_eligibility.allowed` is `true` and the customer wants ASAP delivery, call `set_cart_fulfillment` with `cart_id`, `kind: "delivery"`, `method: "express"`, and **omit `slot_id`**. Explain that Express delivery has no fixed time slot — the hub sets `estimated_delivery` after confirming the order.
    - If `express_eligibility.allowed` is `false`, explain `express_eligibility.reason` (and `max_unit_lead_time_minutes` if present) and offer `scheduled` delivery or `pickup`.
-4. **Scheduled delivery, pickup, sales-rep pickup, or bookings:**
+4. **Sales-rep pickup (`method: "sales_rep_pickup"`):**
+   - Sales-rep pickup is **slotless**. Call `set_cart_fulfillment` with `cart_id`, `kind: "delivery"`, `method: "sales_rep_pickup"`, `sales_rep_code`, and **omit `slot_id`** (passing a `slot_id` fails with `CART_FULFILLMENT_MISMATCH`).
+5. **Scheduled delivery, pickup, or bookings (slotted):**
    - Call `list_available_slots` with `hub_id`, `kind` (`delivery` or `booking`), `method` (`scheduled` or `pickup` for delivery; `in` or `out` for booking), `start_date` and `end_date` (`YYYY-MM-DD` or RFC3339, up to 31 days), and the cart's `unit_ids` and `variant_ids` so lead times, cutoffs, and durations are enforced.
    - For agenda-based booking hubs that return `agendas[]`, present the available attendants/chairs and pass the chosen `agenda_id` to filter slots or reserve.
-   - After the customer picks a slot, call `set_cart_fulfillment` with `cart_id`, `kind`, `method`, `slot_id`, and optional `agenda_id` (or `sales_rep_code` for `method: "sales_rep_pickup"`).
+   - After the customer picks a slot, call `set_cart_fulfillment` with `cart_id`, `kind`, `method`, `slot_id`, and optional `agenda_id`.
 
 **Done when:** required delivery/booking methods and slots are set on the cart with no blocking reach errors (`beyond_reach: false`).
 

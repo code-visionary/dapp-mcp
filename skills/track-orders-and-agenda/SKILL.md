@@ -51,11 +51,13 @@ Give the customer an accurate, customer-safe status view of their d. App orders,
    - `start_date` and `end_date` are intentionally null.
    - Report `estimated_delivery` prominently when set by the hub; if null, explain that the hub sets the live arrival ETA once it confirms the order.
    - Surface lifecycle progress timestamps (`confirmed_at`, `started_at`, `completed_at`).
-2. **Scheduled delivery, pickup, and sales-rep pickup (`method: "scheduled"`, `"pickup"`, `"sales_rep_pickup"`):**
-   - Report the `start_date`–`end_date` window, current `status`, `ready_for_pickup_at` (when applicable), and relevant frozen address (`customer_address`, `hub_address`, or `pickup_address`).
-3. **Service bookings (`kind: "booking"`, `method: "in"` or `"out"`):**
+2. **Scheduled delivery and hub pickup (`method: "scheduled"`, `"pickup"`):**
+   - Report the `start_date`–`end_date` window, current `status`, and relevant frozen address (`customer_address` for scheduled delivery or `hub_address` for pickup).
+3. **Sales-rep pickup (`method: "sales_rep_pickup"`):**
+   - Sales-rep pickup is slotless (`start_date` and `end_date` are null). Report current `status`, `ready_for_pickup_at` (when ready), and frozen `pickup_address`.
+4. **Service bookings (`kind: "booking"`, `method: "in"` or `"out"`):**
    - Report `start_date`–`end_date`, `agenda_name` (assigned attendant, chair, or room when present), and whether service is at the hub (`hub_address`) or at the customer's address (`customer_address`).
-4. Include canonical `order_url` and `agenda_url` links returned by the tools so the customer can open live tracking on `https://shop.vaidapp.com.br`.
+5. Include canonical `order_url` and `agenda_url` links returned by the tools so the customer can open live tracking on `https://shop.vaidapp.com.br`.
 
 **Done when:** the customer has a clear, human-readable summary of statuses, timings/ETAs, payment state, and direct storefront links.
 

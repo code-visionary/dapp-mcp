@@ -38,6 +38,8 @@
         "websiteURL": "https://vaidapp.com.br",
         "privacyPolicyURL": "https://vaidapp.com.br/privacy",
         "termsOfServiceURL": "https://vaidapp.com.br/termos-de-uso",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
         "defaultPrompt": [
           "Find local shops or services on d. App in my city and help me place an order.",
           "Check my recent d. App orders and upcoming deliveries or bookings.",
