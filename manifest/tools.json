@@ -286,7 +286,6 @@
         "quantity",
         "add_on_ids",
         "resume_expired",
-        "replace_active_cart",
         "if_match_version"
       ]
     },
@@ -297,7 +296,7 @@
       "scope": "mcp:write",
       "annotations": {
         "readOnlyHint": false,
-        "destructiveHint": false,
+        "destructiveHint": true,
         "idempotentHint": true,
         "openWorldHint": false
       },

@@ -220,6 +220,7 @@ def validate_tools_manifest(errors: list[str]) -> tuple[set[str], set[str]]:
 
     tool_names: set[str] = set()
     arg_names: set[str] = set()
+    destructive_tools: list[str] = []
     open_world_tools: list[str] = []
 
     for entry in tools:
@@ -242,7 +243,7 @@ def validate_tools_manifest(errors: list[str]) -> tuple[set[str], set[str]]:
                 if not isinstance(ann.get(key), bool):
                     errors.append(f"manifest/tools.json tool {name} annotation {key} must be bool")
             if ann.get("destructiveHint") is True:
-                errors.append(f"manifest/tools.json tool {name} must not have destructiveHint=true")
+                destructive_tools.append(name)
             if ann.get("openWorldHint") is True:
                 open_world_tools.append(name)
 
@@ -252,6 +253,10 @@ def validate_tools_manifest(errors: list[str]) -> tuple[set[str], set[str]]:
         else:
             arg_names.update(args)
 
+    if destructive_tools != ["update_cart_item"]:
+        errors.append(
+            f"manifest/tools.json: only update_cart_item should set destructiveHint=true (got {destructive_tools})"
+        )
     if open_world_tools != ["checkout_pix"]:
         errors.append(
             f"manifest/tools.json: only checkout_pix should set openWorldHint=true (got {open_world_tools})"
