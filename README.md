@@ -62,18 +62,18 @@ Authentication is powered by Prelude Auth as the OAuth 2.1 authorization server:
 
 ### 1. Anthropic Claude & Claude Duet (Plugin Bundle)
 
-The repository root is a valid Claude Plugin Bundle (`.claude-plugin/plugin.json`, `.mcp.json`, and `skills/*/SKILL.md`) targeting `https://mcp.vaidapp.com.br/v1/mcp`.
+Submit the self-contained **`plugins/claude`** subfolder to `claude.ai/directory/manage` (contains only `.claude-plugin/plugin.json`, `.claude-plugin/icon.png`, `.mcp.json`, `skills/*/SKILL.md`, `README.md`, and `LICENSE`, keeping OpenAI/Gemini manifests and build scripts outside the Claude Directory bundle). The repository root also remains a valid local Claude Code plugin directory targeting `https://mcp.vaidapp.com.br/v1/mcp`.
 
 Validate locally with the Claude CLI:
 
 ```bash
-claude plugin validate . --profile directory --strict
+claude plugin validate plugins/claude --profile directory --strict
 ```
 
 Test locally in Claude Code:
 
 ```bash
-claude --plugin-dir .
+claude --plugin-dir plugins/claude
 ```
 
 ### 2. OpenAI ChatGPT & Dots (Plugin ZIP)
