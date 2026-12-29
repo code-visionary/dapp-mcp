@@ -300,6 +300,66 @@ def validate_claude_manifests(errors: list[str]) -> None:
             if "headers" in dapp:
                 errors.append(".mcp.json: do not hardcode headers on OAuth-discovered MCP server")
 
+    validate_claude_directory_subfolder(plugin, errors)
+
+
+def validate_claude_directory_subfolder(root_plugin: dict | None, errors: list[str]) -> None:
+    """Validate plugins/claude/ as a self-contained Claude Directory submission folder."""
+    bundle_root = REPO_ROOT / "plugins" / "claude"
+    if not bundle_root.is_dir():
+        errors.append("Missing required Claude Directory subfolder: plugins/claude/")
+        return
+
+    allowed_files = {
+        ".claude-plugin/plugin.json",
+        ".claude-plugin/icon.png",
+        ".mcp.json",
+        "LICENSE",
+        "README.md",
+        *(f"skills/{skill}/SKILL.md" for skill in REQUIRED_SKILLS),
+    }
+    actual_files = {
+        str(p.relative_to(bundle_root)).replace("\\", "/")
+        for p in bundle_root.rglob("*")
+        if p.is_file()
+    }
+    extra = sorted(actual_files - allowed_files)
+    missing = sorted(allowed_files - actual_files)
+    if extra:
+        errors.append(
+            f"plugins/claude/ contains files outside the Claude Directory allowlist: {extra}"
+        )
+    if missing:
+        errors.append(f"plugins/claude/ is missing required files: {missing}")
+
+    sub_plugin = load_json(bundle_root / ".claude-plugin" / "plugin.json", errors)
+    if sub_plugin:
+        if sub_plugin.get("icon") != ".claude-plugin/icon.png":
+            errors.append(
+                "plugins/claude/.claude-plugin/plugin.json: icon must be '.claude-plugin/icon.png'"
+            )
+        if root_plugin is not None:
+            sub_without_icon = {k: v for k, v in sub_plugin.items() if k != "icon"}
+            if sub_without_icon != root_plugin:
+                errors.append(
+                    "plugins/claude/.claude-plugin/plugin.json must match root .claude-plugin/plugin.json (except icon)"
+                )
+
+    byte_parity_pairs = [
+        (REPO_ROOT / "assets" / "icon.png", bundle_root / ".claude-plugin" / "icon.png"),
+        (REPO_ROOT / ".mcp.json", bundle_root / ".mcp.json"),
+        (REPO_ROOT / "LICENSE", bundle_root / "LICENSE"),
+        *(
+            (REPO_ROOT / "skills" / skill / "SKILL.md", bundle_root / "skills" / skill / "SKILL.md")
+            for skill in REQUIRED_SKILLS
+        ),
+    ]
+    for src, dst in byte_parity_pairs:
+        if src.is_file() and dst.is_file() and src.read_bytes() != dst.read_bytes():
+            errors.append(
+                f"{dst.relative_to(REPO_ROOT)} drifted from {src.relative_to(REPO_ROOT)}"
+            )
+
 
 def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
     plugin = load_json(REPO_ROOT / "plugin.json", errors)
@@ -569,6 +629,9 @@ def validate_leaks_and_branding(errors: list[str]) -> None:
     prod_files = [
         REPO_ROOT / ".claude-plugin" / "plugin.json",
         REPO_ROOT / ".mcp.json",
+        REPO_ROOT / "plugins" / "claude" / ".claude-plugin" / "plugin.json",
+        REPO_ROOT / "plugins" / "claude" / ".mcp.json",
+        REPO_ROOT / "plugins" / "claude" / "README.md",
         REPO_ROOT / "plugin.json",
         REPO_ROOT / "mcp.json",
         REPO_ROOT / "gemini-extension.json",
