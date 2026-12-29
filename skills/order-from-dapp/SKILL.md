@@ -44,7 +44,7 @@ Help the customer discover local commerce in their city on d. App, build an accu
 1. Check `list_carts` (`status: "active"`, optional `hub_id`) if the customer may already have an open cart at that hub.
 2. After the customer confirms their choices, call `add_to_cart`:
    - Pass `variant_id`, `quantity`, optional `add_on_ids`, and either `cart_id` or `hub_id` (with optional `address_id` when opening a new cart).
-   - Pass `resume_expired: true` (and `replace_active_cart: true` only with explicit approval) when resuming an expired cart; warn the customer if `will_reprice_on_resume` is `true`.
+   - Pass `resume_expired: true` when resuming an expired cart (MCP `add_to_cart` never replaces another active cart); warn the customer if `will_reprice_on_resume` is `true`.
 3. Use `update_cart_item` (`cart_id`, `item_id`, `quantity`, optional `add_on_ids`, optional `if_match_version`) to adjust quantities or remove a line (`quantity: 0`).
 4. **Guided-cart rule (ADR 0042):** Check `cart.guided` on the cart payload.
    - Always pass `if_match_version` set to `cart.version` when editing a guided cart; if `CART_VERSION_STALE` occurs, call `get_cart` and retry with the fresh version.
