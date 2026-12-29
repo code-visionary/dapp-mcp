@@ -65,6 +65,6 @@ Rebuild a customer's previous d. App order safely against live hub status, stock
 
 ## Language, Formatting, and Brand Rules
 
-- Reply in the customer's language (`pt-BR` or `en-US`) and format BRL currency as `R$ 19,90` (or copy tool `formatted` strings verbatim).
+- Reply in the customer's language (`pt-BR` or `en-US`) and format BRL currency using `pt-BR` formatting (or copy tool `formatted` strings verbatim).
 - Always write **d. App** with a space after the period in plain-text copy (never unspaced `d.App`).
 - Never reuse stale historical prices without checking `get_product` first.
