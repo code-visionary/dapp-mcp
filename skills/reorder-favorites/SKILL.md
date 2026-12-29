@@ -39,8 +39,8 @@ Rebuild a customer's previous d. App order safely against live hub status, stock
 
 1. Call `list_carts` (`status: "active"`, `hub_id: order.hub_id`) to check whether the customer already has an open active cart at that hub. If an active cart already contains unrelated items (or is a guided cart with `cart.guided` set), ask the customer before adding to it.
 2. Add each confirmed item with `add_to_cart`:
-   - On the first item, pass `hub_id`, `address_id`, `variant_id`, `quantity`, and optional `add_on_ids` (or pass existing `cart_id` when reusing an active cart).
-   - On subsequent items, pass the returned `cart.id` as `cart_id`.
+   - On the first item, supply `hub_id`, `address_id`, `variant_id`, `quantity`, and optional `add_on_ids` (or supply existing `cart_id` when reusing an active cart).
+   - On subsequent items, include the returned `cart.id` as `cart_id`.
 3. If the customer requests quantity or add-on adjustments while reviewing, call `update_cart_item` (`cart_id`, `item_id`, `quantity`, optional `add_on_ids`, optional `if_match_version`). Honor ADR 0042 on guided carts: value reductions require hub change-request approval on the storefront or mobile app.
 
 **Done when:** the fresh active cart contains the customer's confirmed reorder items.

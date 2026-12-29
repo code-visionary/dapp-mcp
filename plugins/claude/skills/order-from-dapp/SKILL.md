@@ -23,7 +23,7 @@ Help the customer discover local commerce in their city on d. App, build an accu
 ## Step 2 — Discover Hubs, Products, and Services
 
 1. Call `search_catalog` with `query`, `address_id` (preferred when signed in; returns `distance_meters` and per-hub `service` availability plus optional `radius_km`) or `city_id`, plus optional `kind` (`product` or `service`), `filters` (`property_id:value_id`), and `facets: true`.
-2. Call `get_hub` (`hub` UUID or slug; pass `address_id` when signed in) to inspect `delivery_methods`, `booking_methods`, `delivery_windows`, `booking_windows`, fees, and `service` availability.
+2. Call `get_hub` (`hub` UUID or slug, including `address_id` when signed in) to inspect `delivery_methods`, `booking_methods`, `delivery_windows`, `booking_windows`, fees, and `service` availability.
    - If `service.delivery.status` or `service.booking.status` is `beyond_reach` or `not_offered`, warn the customer immediately and offer pickup, at-hub booking (`booking_at_hub`), or another hub.
    - If `status` is `out_of_area`, disclose `service.delivery.fee` (or `service.booking.fee`) up front.
 3. Call `get_hub_catalog` (`hub`, optional `category_id`, `limit`, `offset`) to browse categories and units at the chosen hub.
@@ -43,11 +43,11 @@ Help the customer discover local commerce in their city on d. App, build an accu
 
 1. Check `list_carts` (`status: "active"`, optional `hub_id`) if the customer may already have an open cart at that hub.
 2. After the customer confirms their choices, call `add_to_cart`:
-   - Pass `variant_id`, `quantity`, optional `add_on_ids`, and either `cart_id` or `hub_id` (with optional `address_id` when opening a new cart).
-   - Pass `resume_expired: true` when resuming an expired cart (MCP `add_to_cart` never replaces another active cart); warn the customer if `will_reprice_on_resume` is `true`.
+   - Supply `variant_id`, `quantity`, optional `add_on_ids`, and either `cart_id` or `hub_id` (with optional `address_id` when opening a new cart).
+   - Set `resume_expired: true` when resuming an expired cart (MCP `add_to_cart` never replaces another active cart); warn the customer if `will_reprice_on_resume` is `true`.
 3. Use `update_cart_item` (`cart_id`, `item_id`, `quantity`, optional `add_on_ids`, optional `if_match_version`) to adjust quantities or remove a line (`quantity: 0`).
 4. **Guided-cart rule (ADR 0042):** Check `cart.guided` on the cart payload.
-   - Always pass `if_match_version` set to `cart.version` when editing a guided cart; if `CART_VERSION_STALE` occurs, call `get_cart` and retry with the fresh version.
+   - Always include `if_match_version` set to `cart.version` when editing a guided cart; if `CART_VERSION_STALE` occurs, call `get_cart` and retry with the fresh version.
    - Customers may add items when `cart.guided.customer_can_add` is `true`, but reducing quantities or removing items returns `GUIDED_CART_REMOVAL_NEEDS_HUB` and requires hub approval via a change request on the storefront (`checkout_url`) or d. App mobile app. Explain this clearly (in Portuguese, refer to it as *venda pelo link* or *carrinho compartilhado com a loja*) and direct the customer to the link; never try to work around it.
    - Note that `cart.guided.open_change_requests > 0` blocks checkout until the hub responds.
 
@@ -61,10 +61,10 @@ Help the customer discover local commerce in their city on d. App, build an accu
    - If `fulfillment.delivery.express_eligibility.allowed` is `true` and the customer wants ASAP delivery, call `set_cart_fulfillment` with `cart_id`, `kind: "delivery"`, `method: "express"`, and **omit `slot_id`**. Explain that Express delivery has no fixed time slot — the hub sets `estimated_delivery` after confirming the order.
    - If `express_eligibility.allowed` is `false`, explain `express_eligibility.reason` (and `max_unit_lead_time_minutes` if present) and offer `scheduled` delivery or `pickup`.
 4. **Sales-rep pickup (`method: "sales_rep_pickup"`):**
-   - Sales-rep pickup is **slotless**. Call `set_cart_fulfillment` with `cart_id`, `kind: "delivery"`, `method: "sales_rep_pickup"`, `sales_rep_code`, and **omit `slot_id`** (passing a `slot_id` fails with `CART_FULFILLMENT_MISMATCH`).
+   - Sales-rep pickup is **slotless**. Call `set_cart_fulfillment` with `cart_id`, `kind: "delivery"`, `method: "sales_rep_pickup"`, `sales_rep_code`, and **omit `slot_id`** (supplying a `slot_id` fails with `CART_FULFILLMENT_MISMATCH`).
 5. **Scheduled delivery, pickup, or bookings (slotted):**
    - Call `list_available_slots` with `hub_id`, `kind` (`delivery` or `booking`), `method` (`scheduled` or `pickup` for delivery; `in` or `out` for booking), `start_date` and `end_date` (`YYYY-MM-DD` or RFC3339, up to 31 days), and the cart's `unit_ids` and `variant_ids` so lead times, cutoffs, and durations are enforced.
-   - For agenda-based booking hubs that return `agendas[]`, present the available attendants/chairs and pass the chosen `agenda_id` to filter slots or reserve.
+   - For agenda-based booking hubs that return `agendas[]`, present the available attendants/chairs and include the chosen `agenda_id` to filter slots or reserve.
    - After the customer picks a slot, call `set_cart_fulfillment` with `cart_id`, `kind`, `method`, `slot_id`, and optional `agenda_id`.
 
 **Done when:** required delivery/booking methods and slots are set on the cart with no blocking reach errors (`beyond_reach: false`).
