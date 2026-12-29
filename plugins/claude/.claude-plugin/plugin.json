@@ -1,7 +1,7 @@
 {
   "name": "dapp-mcp",
   "displayName": "d. App",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Discover local businesses, products, and services on d. App, build carts, select Express or scheduled delivery and booking slots, generate unpaid PIX QR codes, hand off card payments to shop.vaidapp.com.br, and track orders and agenda.",
   "author": {
     "name": "code-visionary",

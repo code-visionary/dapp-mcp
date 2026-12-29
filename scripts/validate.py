@@ -346,7 +346,6 @@ def validate_claude_directory_subfolder(root_plugin: dict | None, errors: list[s
                 )
 
     byte_parity_pairs = [
-        (REPO_ROOT / "assets" / "icon.png", bundle_root / ".claude-plugin" / "icon.png"),
         (REPO_ROOT / ".mcp.json", bundle_root / ".mcp.json"),
         (REPO_ROOT / "LICENSE", bundle_root / "LICENSE"),
         *(
@@ -359,6 +358,8 @@ def validate_claude_directory_subfolder(root_plugin: dict | None, errors: list[s
             errors.append(
                 f"{dst.relative_to(REPO_ROOT)} drifted from {src.relative_to(REPO_ROOT)}"
             )
+
+    validate_png_icon(bundle_root / ".claude-plugin" / "icon.png", errors)
 
 
 def validate_openai_agent_plugin_manifests(errors: list[str]) -> None:
@@ -686,20 +687,24 @@ def validate_leaks_and_branding(errors: list[str]) -> None:
                 errors.append(f"README.md: missing required reference {required_str!r}")
 
 
-def validate_icon(errors: list[str]) -> None:
-    icon_path = REPO_ROOT / "assets" / "icon.png"
+def validate_png_icon(icon_path: Path, errors: list[str]) -> None:
+    rel = str(icon_path.relative_to(REPO_ROOT))
     if not icon_path.is_file():
-        errors.append("Missing required plugin icon: assets/icon.png")
+        errors.append(f"Missing required plugin icon: {rel}")
         return
     data = icon_path.read_bytes()
     if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
-        errors.append("assets/icon.png is not a valid PNG file")
+        errors.append(f"{rel} is not a valid PNG file")
         return
     width, height = struct.unpack(">II", data[16:24])
     if width != 512 or height != 512:
-        errors.append(f"assets/icon.png must be 512x512 pixels (got {width}x{height})")
+        errors.append(f"{rel} must be 512x512 pixels (got {width}x{height})")
     if len(data) > 2 * 1024 * 1024:
-        errors.append("assets/icon.png exceeds 2 MB limit")
+        errors.append(f"{rel} exceeds 2 MB limit")
+
+
+def validate_icon(errors: list[str]) -> None:
+    validate_png_icon(REPO_ROOT / "assets" / "icon.png", errors)
 
 
 def validate_openai_zip_build(errors: list[str]) -> None:
